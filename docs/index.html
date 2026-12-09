@@ -3658,12 +3658,12 @@ function appendText(parent, tagName, text, style) {
     parent.appendChild(element);
 }
 var fiveW1HFields = [
-    { key: 'who', label: '誰が' },
-    { key: 'what', label: '何を' },
-    { key: 'when', label: 'いつ' },
-    { key: 'where', label: 'どこで' },
-    { key: 'why', label: 'なぜ' },
-    { key: 'how', label: 'どのように' }
+    { key: 'who', label: 'Who' },
+    { key: 'what', label: 'What' },
+    { key: 'when', label: 'When' },
+    { key: 'where', label: 'Where' },
+    { key: 'why', label: 'Why' },
+    { key: 'how', label: 'How' }
 ];
 var fiveW1HFrames = [
     ["He succeeded because I helped.", "He", "succeeded", "Unspecified", "Unspecified", "because I helped", "Unspecified"],
@@ -3751,13 +3751,13 @@ plot.on('plotly_click', function(eventData) {
         appendText(
             particleList,
             'strong',
-            '5W1H仮説 · log.json由来',
+            '5W1H hypotheses · from log.json',
             'display:block;margin-top:12px'
         );
         appendText(
             particleList,
             'div',
-            '同じ内容のログと既知の値から算出した候補です。確定値ではありません。',
+            'Candidates are calculated from matching log entries and known values. They are not definitive values.',
             'margin:4px 0 8px;color:#64748b'
         );
         capsuleHypotheses.forEach(function(hypothesis) {
@@ -3774,9 +3774,9 @@ plot.on('plotly_click', function(eventData) {
 });
 
 var particleModes = [
-    { id: 'superposition', label: '重ね合わせ' },
-    { id: 'entanglement', label: 'もつれ' },
-    { id: 'collapse', label: '収縮' }
+    { id: 'superposition', label: 'Superposition' },
+    { id: 'entanglement', label: 'Entanglement' },
+    { id: 'collapse', label: 'Collapse' }
 ];
 var particleMode = 'superposition';
 var hypothesisParticles = [];
@@ -3802,7 +3802,7 @@ particleCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%
 particleHost.appendChild(particleCanvas);
 
 var particleControls = document.createElement('section');
-particleControls.setAttribute('aria-label', '仮説粒子の表示モード');
+particleControls.setAttribute('aria-label', 'Hypothesis particle display mode');
 particleControls.style.cssText = 'position:fixed;top:16px;left:16px;z-index:1001;box-sizing:border-box;max-width:calc(100vw - 32px);padding:12px;background:rgba(15,23,42,.94);border:1px solid rgba(148,163,184,.5);border-radius:10px;box-shadow:0 6px 24px rgba(15,23,42,.24);font:13px system-ui,sans-serif;color:#f8fafc';
 var modeButtons = document.createElement('div');
 modeButtons.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
@@ -3811,7 +3811,7 @@ particleStatus.setAttribute('aria-live', 'polite');
 particleStatus.style.cssText = 'margin-top:9px;color:#cbd5e1;line-height:1.45';
 var measureButton = document.createElement('button');
 measureButton.type = 'button';
-measureButton.textContent = '測定して収縮';
+measureButton.textContent = 'Measure and collapse';
 measureButton.style.cssText = 'display:none;margin-top:8px;padding:6px 10px;border:0;border-radius:6px;background:#38bdf8;color:#082f49;font:600 13px system-ui,sans-serif;cursor:pointer';
 particleControls.appendChild(modeButtons);
 particleControls.appendChild(particleStatus);
@@ -3836,7 +3836,7 @@ function activateCapsuleHypotheses(data, event) {
         return node.nested && isUnspecifiedValue(node.label);
     });
     if (!emptyCapsules.length) {
-        particleStatus.textContent = '選択した格子点にネストされた空カプセルはありません。';
+        particleStatus.textContent = 'The selected lattice point has no nested empty capsule.';
         return [];
     }
 
@@ -3847,7 +3847,7 @@ function activateCapsuleHypotheses(data, event) {
         return contextLabels.indexOf(record.frame.what.trim().toLowerCase()) !== -1;
     });
     if (!contextFrames.length) {
-        particleStatus.textContent = 'この空カプセルに対応する5W1Hログが見つかりません。';
+        particleStatus.textContent = 'No matching 5W1H log entry was found for this empty capsule.';
         return [];
     }
 
@@ -3890,7 +3890,7 @@ function activateCapsuleHypotheses(data, event) {
     });
 
     if (!hypotheses.length) {
-        particleStatus.textContent = '対応するログに候補となる既知の値がありません。';
+        particleStatus.textContent = 'The matching log entries contain no known values that can become candidates.';
         return [];
     }
 
@@ -3905,8 +3905,8 @@ function activateCapsuleHypotheses(data, event) {
     hypotheses.forEach(function(hypothesis) {
         createHypothesisParticle(now, hypothesis);
     });
-    particleStatus.textContent = hypotheses.length + '個の候補粒子を空カプセル内に生成 · ' +
-        contextFrames.length + '件の同内容ログを参照';
+    particleStatus.textContent = hypotheses.length + ' candidate particles generated inside the empty capsule · ' +
+        contextFrames.length + ' matching log entries referenced';
     return hypotheses;
 }
 
@@ -3950,23 +3950,25 @@ particleModes.forEach(function(mode) {
         });
         measureButton.style.display = particleMode === 'collapse' ? 'inline-block' : 'none';
         particleStatus.textContent = particleMode === 'collapse'
-            ? '測定すると、確率と活性度に応じて1粒子に収縮します。'
+            ? 'Measurement resolves one candidate particle according to its probability and activity.'
             : capsuleAnchor
-                ? mode.label + 'の状態を空カプセル内に表示中'
-                : '格子内の「Unspecified」カプセルを選択すると5W1H仮説粒子を生成します。';
+                ? particleMode === 'superposition'
+                    ? 'Superposition: candidate particles represent multiple possibilities inside the empty capsule.'
+                    : 'Entanglement: correlated candidate particles remain linked by non-local connections.'
+                : 'Select an “Unspecified” capsule inside the lattice to generate 5W1H hypothesis particles.';
     });
     modeButtons.appendChild(button);
 });
-particleStatus.textContent = '格子内の「Unspecified」カプセルを選択すると5W1H仮説粒子を生成します。';
+particleStatus.textContent = 'Select an “Unspecified” capsule inside the lattice to generate 5W1H hypothesis particles.';
 plot.on('plotly_relayout', function() {
     if (capsuleAnchor) {
-        clearCapsuleHypotheses('格子の表示が変わりました。仮説粒子を置き直すには空カプセルを再選択してください。');
+        clearCapsuleHypotheses('The lattice view changed. Select the empty capsule again to reposition the hypothesis particles.');
     }
 });
 
 measureButton.addEventListener('click', function() {
     if (!hypothesisParticles.length) {
-        particleStatus.textContent = '先に格子内の空カプセルを選択してください。';
+        particleStatus.textContent = 'Select an empty capsule inside the lattice first.';
         return;
     }
     var totalWeight = hypothesisParticles.reduce(function(total, particle) {
@@ -3983,8 +3985,8 @@ measureButton.addEventListener('click', function() {
     }
     collapsedParticleId = measured.id;
     measured.reactionAt = performance.now();
-    particleStatus.textContent = '粒子 #' + measured.id + ' に収縮 · 確率 ' +
-        Math.round(measured.probability * 100) + '% · 活性度 ' +
+    particleStatus.textContent = 'Collapsed particle #' + measured.id + ' · Probability ' +
+        Math.round(measured.probability * 100) + '% · Activity ' +
         Math.round(measured.activity * 100) + '%';
 });
 
@@ -4125,7 +4127,7 @@ function drawHypothesisParticles(now) {
         if (isMeasured) {
             particleContext.fillStyle = 'rgba(254, 249, 195, ' + opacity + ')';
             particleContext.font = '12px system-ui,sans-serif';
-            particleContext.fillText('収縮 #' + particle.id, x + radius + 8, y - radius - 4);
+            particleContext.fillText('Collapsed #' + particle.id, x + radius + 8, y - radius - 4);
         }
     });
     window.requestAnimationFrame(drawHypothesisParticles);
