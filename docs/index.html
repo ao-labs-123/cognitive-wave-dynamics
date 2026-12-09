@@ -3657,6 +3657,50 @@ function appendText(parent, tagName, text, style) {
     if (style) element.style.cssText = style;
     parent.appendChild(element);
 }
+var fiveW1HFields = [
+    { key: 'who', label: '誰が' },
+    { key: 'what', label: '何を' },
+    { key: 'when', label: 'いつ' },
+    { key: 'where', label: 'どこで' },
+    { key: 'why', label: 'なぜ' },
+    { key: 'how', label: 'どのように' }
+];
+var fiveW1HFrames = [
+    ["He succeeded because I helped.", "He", "succeeded", "Unspecified", "Unspecified", "because I helped", "Unspecified"],
+    ["Please review the document.", "You", "review the document", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["Thought was strange.", "I", "thought was strange", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["Thought it was strange apparently.", "He/She/They", "thought it was strange", "Unspecified", "Unspecified", "Unspecified", "apparently"],
+    ["Went to the cafe yesterday.", "Unspecified", "went", "yesterday", "cafe", "Unspecified", "Unspecified"],
+    ["It is required that you submit the form.", "you", "submit the form", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["I submitted the form yesterday.", "I", "submitted the form", "yesterday", "Unspecified", "Unspecified", "Unspecified"],
+    ["I wrote the report at the office.", "I", "wrote the report", "Unspecified", "at the office", "Unspecified", "Unspecified"],
+    ["Succeeded because you helped.", "Unspecified", "succeeded", "Unspecified", "Unspecified", "because you helped", "Unspecified"],
+    ["Failed despite the effort.", "Unspecified", "failed", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["Required further investigation.", "Unspecified", "required further investigation", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["Submitted the form yesterday.", "Unspecified", "submitted the form", "yesterday", "Unspecified", "Unspecified", "Unspecified"],
+    ["Succeeded in the meeting.", "Unspecified", "succeeded", "Unspecified", "in the meeting", "Unspecified", "Unspecified"],
+    ["I'm stressed due to the project.", "I", "stressed", "Unspecified", "Unspecified", "due to the project", "Unspecified"],
+    ["I succeeded because you helped.", "I", "succeeded", "Unspecified", "Unspecified", "because you helped", "Unspecified"],
+    ["He succeeded by working hard.", "He", "succeeded", "Unspecified", "Unspecified", "Unspecified", "Hard Work"],
+    ["I was stressed after the long meeting.", "I", "stressed", "after the long meeting", "Unspecified", "Unspecified", "Unspecified"],
+    ["The report, which was long, is done.", "The report", "done", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["The report that I wrote is done.", "The report", "done", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["The office where I wrote the report was quiet.", "The office", "quiet", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["The day where he succeeded was bright.", "The day", "bright", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["I have a car.", "I", "have a car", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["I am having a party.", "I", "having a party", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["I was told by him.", "him", "told me", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["The report was completed quickly.", "The report", "completed the report", "Unspecified", "Unspecified", "Unspecified", "quickly"],
+    ["Failed the exam because of bad luck.", "Unspecified", "failed the exam", "Unspecified", "Unspecified", "because of bad luck", "Unspecified"],
+    ["I talked to the manager who was frustrated with the deadline.", "I", "talked to the manager", "Unspecified", "Unspecified", "Unspecified", "Unspecified"],
+    ["Please review the long report.", "You", "review the long report", "Unspecified", "Unspecified", "Unspecified", "Unspecified"]
+].map(function(row) {
+    var frame = {};
+    fiveW1HFields.forEach(function(field, index) {
+        frame[field.key] = row[index + 1];
+    });
+    return { input: row[0], frame: frame };
+});
 plot.on('plotly_click', function(eventData) {
     var points = eventData.points || [];
     var point = points.find(function(candidate) {
@@ -3667,9 +3711,11 @@ plot.on('plotly_click', function(eventData) {
     var siteKey = Array.isArray(point.customdata) ? point.customdata[0] : point.customdata;
     var data = siteDetails[siteKey];
     if (!data || !data.nodes.length) {
+        clearCapsuleHypotheses();
         panel.style.display = 'none';
         return;
     }
+    var capsuleHypotheses = activateCapsuleHypotheses(data, eventData.event || point.event);
     var nestedCount = data.nodes.filter(function(node) { return node.nested; }).length;
     var connectedCount = data.nodes.length - nestedCount;
     heading.textContent = data.kind + ' [' + siteKey.split(':')[1] + '] · ' +
@@ -3701,6 +3747,29 @@ plot.on('plotly_click', function(eventData) {
             );
         });
     }
+    if (capsuleHypotheses && capsuleHypotheses.length) {
+        appendText(
+            particleList,
+            'strong',
+            '5W1H仮説 · log.json由来',
+            'display:block;margin-top:12px'
+        );
+        appendText(
+            particleList,
+            'div',
+            '同じ内容のログと既知の値から算出した候補です。確定値ではありません。',
+            'margin:4px 0 8px;color:#64748b'
+        );
+        capsuleHypotheses.forEach(function(hypothesis) {
+            appendText(
+                particleList,
+                'div',
+                hypothesis.fieldLabel + ' · ' + hypothesis.value + ' · ' +
+                    Math.round(hypothesis.probability * 100) + '%',
+                'padding:6px 0;border-top:1px solid #e2e8f0;overflow-wrap:anywhere'
+            );
+        });
+    }
     panel.style.display = 'block';
 });
 
@@ -3713,9 +3782,17 @@ var particleMode = 'superposition';
 var hypothesisParticles = [];
 var entangledPairs = [];
 var collapsedParticleId = null;
+var capsuleAnchor = null;
 var particleId = 0;
-var nextParticleAt = 0;
 var nextEntanglementAt = 0;
+var hypothesisColors = {
+    who: '244, 114, 182',
+    what: '251, 146, 60',
+    when: '250, 204, 21',
+    where: '74, 222, 128',
+    why: '192, 132, 252',
+    how: '56, 189, 248'
+};
 var particleCanvas = document.createElement('canvas');
 var particleContext = particleCanvas.getContext('2d');
 var particleHost = plot.parentElement;
@@ -3741,27 +3818,118 @@ particleControls.appendChild(particleStatus);
 particleControls.appendChild(measureButton);
 document.body.appendChild(particleControls);
 
-function createHypothesisParticle(now, force) {
-    var probability = 0.2 + Math.random() * 0.8;
-    if ((!force && Math.random() > probability) || hypothesisParticles.length >= 36) return;
-    var activity = Math.random() < 0.3 ? 0.12 + Math.random() * 0.26 : 0.4 + Math.random() * 0.6;
-    hypothesisParticles.push({
-        id: ++particleId,
-        x: 0.24 + Math.random() * 0.55,
-        y: 0.22 + Math.random() * 0.57,
-        vx: (Math.random() - 0.5) * 0.018,
-        vy: (Math.random() - 0.5) * 0.018,
-        probability: probability,
-        activity: activity,
-        bornAt: now,
-        lifetime: (activity < 0.38 ? 2.4 : 5) + Math.random() * (activity < 0.38 ? 2 : 4),
-        nextReactionAt: now + 700 + Math.random() * 1800,
-        reactionAt: 0
-    });
+function isUnspecifiedValue(value) {
+    return !value || /^(unspecified|unknown|null|none)$/i.test(String(value).trim());
 }
 
-for (var initialParticle = 0; initialParticle < 16; initialParticle++) {
-    createHypothesisParticle(performance.now());
+function clearCapsuleHypotheses(message) {
+    capsuleAnchor = null;
+    hypothesisParticles = [];
+    entangledPairs = [];
+    collapsedParticleId = null;
+    if (message) particleStatus.textContent = message;
+}
+
+function activateCapsuleHypotheses(data, event) {
+    clearCapsuleHypotheses();
+    var emptyCapsules = data.nodes.filter(function(node) {
+        return node.nested && isUnspecifiedValue(node.label);
+    });
+    if (!emptyCapsules.length) {
+        particleStatus.textContent = '選択した格子点にネストされた空カプセルはありません。';
+        return [];
+    }
+
+    var contextLabels = data.nodes
+        .filter(function(node) { return !isUnspecifiedValue(node.label); })
+        .map(function(node) { return node.label.trim().toLowerCase(); });
+    var contextFrames = fiveW1HFrames.filter(function(record) {
+        return contextLabels.indexOf(record.frame.what.trim().toLowerCase()) !== -1;
+    });
+    if (!contextFrames.length) {
+        particleStatus.textContent = 'この空カプセルに対応する5W1Hログが見つかりません。';
+        return [];
+    }
+
+    var hypotheses = [];
+    fiveW1HFields.forEach(function(field) {
+        var unresolved = contextFrames.some(function(record) {
+            return isUnspecifiedValue(record.frame[field.key]);
+        });
+        if (!unresolved) return;
+
+        var evidence = contextFrames.filter(function(record) {
+            return !isUnspecifiedValue(record.frame[field.key]);
+        });
+        if (!evidence.length) {
+            evidence = fiveW1HFrames.filter(function(record) {
+                return !isUnspecifiedValue(record.frame[field.key]);
+            });
+        }
+        var counts = {};
+        evidence.forEach(function(record) {
+            var value = record.frame[field.key].trim();
+            counts[value] = (counts[value] || 0) + 1;
+        });
+        var candidates = Object.keys(counts).map(function(value) {
+            return { value: value, count: counts[value] };
+        }).sort(function(first, second) {
+            return second.count - first.count || first.value.localeCompare(second.value);
+        }).slice(0, 3);
+        var total = candidates.reduce(function(sum, candidate) {
+            return sum + candidate.count;
+        }, 0);
+        candidates.forEach(function(candidate) {
+            hypotheses.push({
+                field: field.key,
+                fieldLabel: field.label,
+                value: candidate.value,
+                probability: candidate.count / total
+            });
+        });
+    });
+
+    if (!hypotheses.length) {
+        particleStatus.textContent = '対応するログに候補となる既知の値がありません。';
+        return [];
+    }
+
+    var bounds = particleHost.getBoundingClientRect();
+    var pointerX = event && Number.isFinite(event.clientX) ? event.clientX - bounds.left : bounds.width / 2;
+    var pointerY = event && Number.isFinite(event.clientY) ? event.clientY - bounds.top : bounds.height / 2;
+    capsuleAnchor = {
+        x: Math.max(0.04, Math.min(0.96, pointerX / Math.max(1, bounds.width))),
+        y: Math.max(0.04, Math.min(0.96, pointerY / Math.max(1, bounds.height)))
+    };
+    var now = performance.now();
+    hypotheses.forEach(function(hypothesis) {
+        createHypothesisParticle(now, hypothesis);
+    });
+    particleStatus.textContent = hypotheses.length + '個の候補粒子を空カプセル内に生成 · ' +
+        contextFrames.length + '件の同内容ログを参照';
+    return hypotheses;
+}
+
+function createHypothesisParticle(now, hypothesis) {
+    var spread = 0.012 + Math.random() * 0.014;
+    var activity = 0.35 + hypothesis.probability * 0.65;
+    hypothesisParticles.push({
+        id: ++particleId,
+        x: capsuleAnchor.x + (Math.random() - 0.5) * spread,
+        y: capsuleAnchor.y + (Math.random() - 0.5) * spread,
+        anchorX: capsuleAnchor.x,
+        anchorY: capsuleAnchor.y,
+        vx: (Math.random() - 0.5) * 0.012,
+        vy: (Math.random() - 0.5) * 0.012,
+        probability: hypothesis.probability,
+        activity: activity,
+        bornAt: now,
+        lifetime: Infinity,
+        nextReactionAt: now + 700 + Math.random() * 1800,
+        reactionAt: 0,
+        field: hypothesis.field,
+        value: hypothesis.value
+    });
 }
 
 particleModes.forEach(function(mode) {
@@ -3783,16 +3951,22 @@ particleModes.forEach(function(mode) {
         measureButton.style.display = particleMode === 'collapse' ? 'inline-block' : 'none';
         particleStatus.textContent = particleMode === 'collapse'
             ? '測定すると、確率と活性度に応じて1粒子に収縮します。'
-            : mode.label + 'の状態を表示中';
+            : capsuleAnchor
+                ? mode.label + 'の状態を空カプセル内に表示中'
+                : '格子内の「Unspecified」カプセルを選択すると5W1H仮説粒子を生成します。';
     });
     modeButtons.appendChild(button);
 });
-particleStatus.textContent = '粒子の出現は確率、発光と寿命は活性度で変化します。';
+particleStatus.textContent = '格子内の「Unspecified」カプセルを選択すると5W1H仮説粒子を生成します。';
+plot.on('plotly_relayout', function() {
+    if (capsuleAnchor) {
+        clearCapsuleHypotheses('格子の表示が変わりました。仮説粒子を置き直すには空カプセルを再選択してください。');
+    }
+});
 
 measureButton.addEventListener('click', function() {
-    if (!hypothesisParticles.length) createHypothesisParticle(performance.now(), true);
     if (!hypothesisParticles.length) {
-        particleStatus.textContent = '粒子を生成できませんでした。もう一度お試しください。';
+        particleStatus.textContent = '先に格子内の空カプセルを選択してください。';
         return;
     }
     var totalWeight = hypothesisParticles.reduce(function(total, particle) {
@@ -3836,9 +4010,14 @@ function drawHypothesisParticles(now) {
     previousParticleFrame = now;
     particleContext.clearRect(0, 0, width, height);
 
-    if (particleMode !== 'collapse' && now >= nextParticleAt) {
-        createHypothesisParticle(now);
-        nextParticleAt = now + 420;
+    if (capsuleAnchor) {
+        particleContext.beginPath();
+        particleContext.arc(capsuleAnchor.x * width, capsuleAnchor.y * height, 24, 0, Math.PI * 2);
+        particleContext.strokeStyle = 'rgba(125, 211, 252, 0.72)';
+        particleContext.lineWidth = 1.5;
+        particleContext.setLineDash([4, 4]);
+        particleContext.stroke();
+        particleContext.setLineDash([]);
     }
     if (particleMode === 'entanglement' && now >= nextEntanglementAt) {
         var candidates = hypothesisParticles.filter(function(particle) {
@@ -3865,8 +4044,12 @@ function drawHypothesisParticles(now) {
     hypothesisParticles.forEach(function(particle) {
         particle.x += particle.vx * elapsed;
         particle.y += particle.vy * elapsed;
-        if (particle.x < 0.2 || particle.x > 0.82) particle.vx *= -1;
-        if (particle.y < 0.18 || particle.y > 0.82) particle.vy *= -1;
+        var offsetX = (particle.x - particle.anchorX) * width;
+        var offsetY = (particle.y - particle.anchorY) * height;
+        if (Math.sqrt(offsetX * offsetX + offsetY * offsetY) > 18) {
+            particle.vx *= -1;
+            particle.vy *= -1;
+        }
         if (particle.activity >= 0.68 && now >= particle.nextReactionAt && particleMode !== 'collapse') {
             particle.reactionAt = now;
             particle.activity = Math.min(1, particle.activity + 0.015);
@@ -3903,12 +4086,13 @@ function drawHypothesisParticles(now) {
     hypothesisParticles.forEach(function(particle) {
         var age = (now - particle.bornAt) / 1000;
         var remaining = Math.max(0, 1 - age / particle.lifetime);
-        var opacity = particle.activity < 0.38 ? remaining * 0.52 : 0.45 + particle.activity * 0.5;
+        var opacity = remaining * (0.28 + particle.probability * 0.68);
         var isMeasured = particle.id === collapsedParticleId;
         if (particleMode === 'collapse') opacity *= isMeasured ? 1 : collapsedParticleId ? remaining * 0.08 : 0.16;
         var x = particle.x * width;
         var y = particle.y * height;
-        var radius = 3 + particle.activity * 4;
+        var color = hypothesisColors[particle.field] || '56, 189, 248';
+        var radius = 2.5 + particle.probability * 4;
         var reactionAge = (now - particle.reactionAt) / 1000;
 
         if (particleMode === 'superposition') {
@@ -3917,7 +4101,7 @@ function drawHypothesisParticles(now) {
                 var angle = possibility * Math.PI * 2 / 3 + now / 1800;
                 particleContext.beginPath();
                 particleContext.arc(x + Math.cos(angle) * spread, y + Math.sin(angle) * spread, radius * 0.55, 0, Math.PI * 2);
-                particleContext.fillStyle = 'rgba(125, 211, 252, ' + (opacity * 0.32) + ')';
+                particleContext.fillStyle = 'rgba(' + color + ', ' + (opacity * 0.32) + ')';
                 particleContext.fill();
             }
         }
@@ -3933,8 +4117,8 @@ function drawHypothesisParticles(now) {
         particleContext.beginPath();
         particleContext.arc(x, y, radius, 0, Math.PI * 2);
         particleContext.fillStyle = isMeasured ? 'rgba(253, 224, 71, ' + opacity + ')' :
-            'rgba(56, 189, 248, ' + opacity + ')';
-        particleContext.shadowColor = isMeasured ? '#fde047' : '#38bdf8';
+            'rgba(' + color + ', ' + opacity + ')';
+        particleContext.shadowColor = isMeasured ? '#fde047' : 'rgba(' + color + ', 1)';
         particleContext.shadowBlur = (particle.activity > 0.68 || isMeasured) ? 8 + particle.activity * 14 : 2;
         particleContext.fill();
         particleContext.shadowBlur = 0;
